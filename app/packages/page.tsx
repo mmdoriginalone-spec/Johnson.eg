@@ -10,7 +10,7 @@ export default function Packages() {
     <>
       <PageHero title="باقاتنا" sub="اختار الباقة اللي تناسب عربيتك وميزانيتك — وكلها بضمان لحد 10 سنين." />
       <section className="section">
-        <div className="container grid-3">
+        <div className="container grid-3" data-stagger>
           {packages.map((p) => (
             <div key={p.name} className={p.featured ? "card pkg featured" : "card pkg"}>
               {p.tag && <span className="pkg-tag">{p.tag}</span>}

@@ -18,9 +18,10 @@ export default function Footer() {
         <div>
           <h4>كلمنا</h4>
           <ul>
-            <li><a href={`tel:${contact.phone}`}><Icon name="phone" /> {contact.phone}</a></li>
-            <li><a href={`mailto:${contact.email}`}><Icon name="mail" /> {contact.email}</a></li>
-            <li><Icon name="mapPin" /> {contact.address}</li>
+            <li><a href={`tel:${contact.phoneTel}`} dir="ltr"><Icon name="phone" /> {contact.phone}</a></li>
+            <li><a href={`https://wa.me/${contact.whatsapp}`} target="_blank" rel="noopener"><Icon name="whatsapp" /> واتساب</a></li>
+            {contact.email && <li><a href={`mailto:${contact.email}`}><Icon name="mail" /> {contact.email}</a></li>}
+            <li><a href={contact.mapLink} target="_blank" rel="noopener"><Icon name="mapPin" /> {contact.address} — افتح على الخريطة</a></li>
           </ul>
         </div>
         <div>

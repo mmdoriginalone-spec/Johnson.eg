@@ -3,7 +3,9 @@ import { Alexandria, IBM_Plex_Sans_Arabic } from "next/font/google";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import WhatsAppFab from "@/components/WhatsAppFab";
-import Reveal from "@/components/Reveal";
+import Intro from "@/components/Intro";
+import SmoothScroll from "@/components/SmoothScroll";
+import Motion from "@/components/Motion";
 import "./globals.css";
 
 const display = Alexandria({ subsets: ["arabic", "latin"], weight: ["600", "700", "800"], variable: "--font-display" });
@@ -17,13 +19,19 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="ar-EG" dir="rtl">
+    <html lang="ar-EG" dir="rtl" suppressHydrationWarning>
+      <head>
+        {/* بيعرّف الـ CSS إن الجافاسكريبت شغال، عشان العناصر اللي هتتحرك تستخبى لحد ما الحركة تبدأ */}
+        <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
+      </head>
       <body className={`${display.variable} ${body.variable}`}>
+        <Intro />
+        <SmoothScroll />
         <Header />
         <main>{children}</main>
         <Footer />
         <WhatsAppFab />
-        <Reveal />
+        <Motion />
       </body>
     </html>
   );

@@ -24,6 +24,7 @@ import {
   LuEye,
   LuWrench,
   LuMessageCircle,
+  LuPlay,
 } from "react-icons/lu";
 import { FaWhatsapp, FaFacebookF, FaInstagram, FaTiktok, FaYoutube, FaXTwitter } from "react-icons/fa6";
 import type { IconType } from "react-icons";
@@ -55,6 +56,7 @@ const icons = {
   eye: LuEye,
   wrench: LuWrench,
   chat: LuMessageCircle,
+  play: LuPlay,
   whatsapp: FaWhatsapp,
   facebook: FaFacebookF,
   instagram: FaInstagram,

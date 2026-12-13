@@ -3,6 +3,7 @@ import CtaBand from "@/components/CtaBand";
 import HeroSlider from "@/components/HeroSlider";
 import ProtectionStudio from "@/components/ProtectionStudio";
 import PromiseBand from "@/components/PromiseBand";
+import WorksGallery from "@/components/WorksGallery";
 import CountUp from "@/components/CountUp";
 import Icon, { type IconName } from "@/components/Icon";
 import { services, stats, whyUs } from "@/lib/content";
@@ -20,7 +21,7 @@ export default function Home() {
       <HeroSlider />
 
       <section className="stats" id="after-hero">
-        <div className="container stats-grid">
+        <div className="container stats-grid" data-stagger>
           {stats.map((s) => (
             <div key={s.label} className="stat">
               <strong>
@@ -36,13 +37,15 @@ export default function Home() {
 
       <ProtectionStudio />
 
+      <WorksGallery />
+
       <section className="section">
         <div className="container">
           <div className="section-head">
-            <h2>خدماتنا</h2>
-            <p>كل اللي عربيتك محتاجاه عشان تفضل جديدة، من بره ومن جوه.</p>
+            <h2 data-split>خدماتنا</h2>
+            <p data-fade>كل اللي عربيتك محتاجاه عشان تفضل جديدة، من بره ومن جوه.</p>
           </div>
-          <div className="service-lines">
+          <div className="service-lines" data-stagger>
             {services.map((s) => (
               <Link key={s.slug} href={`/services#${s.slug}`} className="service-line">
                 <span className="sl-icon">
@@ -61,8 +64,8 @@ export default function Home() {
 
       <section className="section alt">
         <div className="container why">
-          <h2>ليه جونسون؟</h2>
-          <div className="why-grid">
+          <h2 data-split>ليه جونسون؟</h2>
+          <div className="why-grid" data-stagger>
             {whyUs.map((w) => (
               <div key={w.title} className="why-item">
                 <Icon name={w.icon} className="why-icon" />
@@ -77,9 +80,11 @@ export default function Home() {
       <section className="section">
         <div className="container">
           <div className="section-head">
-            <h2>4 خطوات وعربيتك محمية</h2>
+            <h2 data-split>4 خطوات وعربيتك محمية</h2>
           </div>
-          <ol className="steps">
+          <div className="steps-wrap">
+          <span className="steps-line" data-draw aria-hidden="true" />
+          <ol className="steps" data-stagger>
             {steps.map((s, i) => (
               <li key={s.title} className="step">
                 <span className="step-num">
@@ -91,21 +96,22 @@ export default function Home() {
               </li>
             ))}
           </ol>
+          </div>
         </div>
       </section>
 
       <section className="section warranty">
         <div className="container split">
           <div>
-            <h2>منتج أصلي وضمان معتمد</h2>
-            <p>
+            <h2 data-split>منتج أصلي وضمان معتمد</h2>
+            <p data-fade>
               تقدر تشوف المنتج بنفسك وتتأكد إنه أصلي قبل ما نركّبه. وبعد التركيب هيوصلك على
               الواتساب كل التفاصيل وتفعيل الضمان برقم سيريال خاص بعربيتك، وتقدر ترجعله في أي وقت.
             </p>
-            <Link href="/packages" className="btn">شوف الباقات</Link>
+            <Link href="/packages" className="btn" data-fade>شوف الباقات</Link>
           </div>
-          <div className="warranty-badge">
-            <strong>10</strong>
+          <div className="warranty-badge" data-scale>
+            <strong data-parallax="0.12">10</strong>
             <span>سنين ضمان</span>
             <ul className="checklist">
               <li>ضمان إلكتروني برقم سيريال</li>

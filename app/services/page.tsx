@@ -11,7 +11,7 @@ export default function Services() {
     <>
       <PageHero title="خدماتنا" sub="حماية، عزل، ولمعة — كله بمنتجات جونسون الأصلية." />
       <section className="section">
-        <div className="container services-list">
+        <div className="container services-list" data-stagger>
           {services.map((s) => (
             <article key={s.slug} id={s.slug} className="service-row">
               <div className="service-icon"><Icon name={s.icon} /></div>

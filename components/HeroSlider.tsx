@@ -1,46 +1,153 @@
 "use client";
 import Link from "next/link";
+import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { heroSlides, waLink } from "@/lib/content";
 import Icon from "@/components/Icon";
+import { gsap, SplitText, useGSAP, prefersReducedMotion } from "@/lib/gsap";
 
 const DURATION = 7000; // مدة كل سلايد بالمللي ثانية
 
 export default function HeroSlider() {
+  const root = useRef<HTMLElement>(null);
   const [active, setActive] = useState(0);
+  const [started, setStarted] = useState(false);
   const [paused, setPaused] = useState(false);
-  const [broken, setBroken] = useState<Record<number, boolean>>({});
-  const videos = useRef<(HTMLVideoElement | null)[]>([]);
+  const splits = useRef<SplitText[]>([]);
+  const shown = useRef<number | null>(null);
+  const dirRef = useRef(1);
   const touchX = useRef<number | null>(null);
   const count = heroSlides.length;
 
-  const go = useCallback((i: number) => setActive(((i % count) + count) % count), [count]);
-  const next = useCallback(() => go(active + 1), [active, go]);
-  const prev = useCallback(() => go(active - 1), [active, go]);
+  const go = useCallback(
+    (i: number, dir?: number) => {
+      const n = ((i % count) + count) % count;
+      if (n === active) return;
+      dirRef.current = dir ?? (n > active ? 1 : -1);
+      setActive(n);
+    },
+    [active, count]
+  );
+  const next = useCallback(() => go(active + 1, 1), [active, go]);
+  const prev = useCallback(() => go(active - 1, -1), [active, go]);
 
-  // تشغيل فيديو السلايد الحالي بس، والباقي يقف ويرجع للأول
-  useEffect(() => {
-    videos.current.forEach((v, i) => {
-      if (!v) return;
-      if (i === active) {
-        v.currentTime = 0;
-        v.play().catch(() => {});
-      } else {
-        v.pause();
+  const { contextSafe } = useGSAP({ scope: root });
+
+  // ---- الانتقال بين السلايدات ----
+  const show = contextSafe((i: number) => {
+    const el = root.current;
+    if (!el) return;
+    const slides = gsap.utils.toArray<HTMLElement>(".slide", el);
+    const nextEl = slides[i];
+    const from = shown.current;
+    const prevEl = from === null ? null : slides[from];
+    shown.current = i;
+    const dir = dirRef.current;
+    const q = (s: string) => nextEl.querySelectorAll(s);
+
+    if (prefersReducedMotion()) {
+      slides.forEach((s, k) => gsap.set(s, { autoAlpha: k === i ? 1 : 0 }));
+      gsap.set(q(".slide-content, .slide-content > *"), { autoAlpha: 1 });
+      return;
+    }
+
+    gsap.killTweensOf(slides);
+    const tl = gsap.timeline();
+    gsap.set(nextEl, { autoAlpha: 1, zIndex: 2 });
+    gsap.set(nextEl.querySelector(".slide-content"), { autoAlpha: 1, x: 0 });
+
+    if (prevEl) {
+      gsap.set(prevEl, { zIndex: 1 });
+      // السلايد الجديد بيتمسح فوق القديم — زي فيلم بيتركب
+      tl.fromTo(
+        nextEl,
+        { clipPath: dir > 0 ? "inset(0% 100% 0% 0%)" : "inset(0% 0% 0% 100%)" },
+        { clipPath: "inset(0% 0% 0% 0%)", duration: 1.25, ease: "expo.inOut" },
+        0
+      )
+        .to(prevEl.querySelector(".slide-content"), { x: dir > 0 ? 160 : -160, autoAlpha: 0, duration: 0.7, ease: "power3.in" }, 0)
+        .to(prevEl.querySelector(".slide-media"), { xPercent: dir > 0 ? 12 : -12, duration: 1.25, ease: "expo.inOut" }, 0)
+        .set(prevEl, { autoAlpha: 0, clearProps: "zIndex" })
+        .set(prevEl.querySelector(".slide-media"), { xPercent: 0 });
+    }
+
+    tl.fromTo(nextEl.querySelector(".slide-media"), { scale: 1.35 }, { scale: 1.08, duration: 2.4, ease: "expo.out" }, 0)
+      .to(nextEl.querySelector(".slide-media"), { scale: 1, duration: DURATION / 1000, ease: "none" }, ">")
+      .fromTo(q(".slide-eyebrow"), { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.8 }, prevEl ? 0.6 : 0.1)
+      .fromTo(
+        splits.current[i]?.words ?? q(".slide-title"),
+        { yPercent: 120, rotate: -6, autoAlpha: 1 },
+        { yPercent: 0, rotate: 0, duration: 1.25, ease: "expo.out", stagger: 0.08 },
+        "<0.1"
+      )
+      .set(q(".slide-title"), { autoAlpha: 1 }, "<")
+      .fromTo(q(".slide-text"), { autoAlpha: 0, y: 30 }, { autoAlpha: 1, y: 0, duration: 1 }, "<0.35")
+      .fromTo(q(".slide-actions > *"), { autoAlpha: 0, y: 30 }, { autoAlpha: 1, y: 0, duration: 0.9, stagger: 0.1 }, "<0.15");
+  });
+
+  // ---- أول تشغيل: نستنى الخطوط والافتتاحية ----
+  useGSAP(
+    () => {
+      const el = root.current!;
+      const slides = gsap.utils.toArray<HTMLElement>(".slide", el);
+      gsap.set(slides.slice(1), { autoAlpha: 0 });
+
+      let cancelled = false;
+      const begin = () => {
+        if (cancelled || shown.current !== null) return;
+        show(0);
+        setStarted(true);
+      };
+
+      (document.fonts?.ready ?? Promise.resolve()).then(() => {
+        if (cancelled) return;
+        splits.current = gsap.utils
+          .toArray<HTMLElement>(".slide-title", el)
+          .map((t) => SplitText.create(t, { type: "words", mask: "words" }));
+        if (document.documentElement.classList.contains("intro-done")) begin();
+      });
+      window.addEventListener("intro:reveal", begin);
+      window.addEventListener("intro:done", begin);
+
+      // وإنت نازل: الكلام بيطلع لفوق والفيديو بيتحرك أبطأ (عمق)
+      if (!prefersReducedMotion()) {
+        gsap.to(".slide-content", {
+          yPercent: -30,
+          autoAlpha: 0.2,
+          ease: "none",
+          scrollTrigger: { trigger: el, start: "top top", end: "bottom top", scrub: true },
+        });
+        gsap.to(".slide-media img, .slide-fallback", {
+          yPercent: 18,
+          ease: "none",
+          scrollTrigger: { trigger: el, start: "top top", end: "bottom top", scrub: true },
+        });
       }
-    });
-  }, [active]);
+
+      return () => {
+        cancelled = true;
+        window.removeEventListener("intro:reveal", begin);
+        window.removeEventListener("intro:done", begin);
+      };
+    },
+    { scope: root }
+  );
+
+  useEffect(() => {
+    if (started && shown.current !== active) show(active);
+  }, [active, started, show]);
 
   // التقليب التلقائي
   useEffect(() => {
-    if (paused) return;
+    if (paused || !started) return;
     const t = setTimeout(next, DURATION);
     return () => clearTimeout(t);
-  }, [active, paused, next]);
+  }, [active, paused, started, next]);
 
   // الأسهم في الكيبورد (الموقع RTL: السهم الشمال = اللي بعده)
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if ((e.target as HTMLElement)?.closest?.("input, textarea")) return;
       if (e.key === "ArrowLeft") next();
       if (e.key === "ArrowRight") prev();
     };
@@ -50,6 +157,7 @@ export default function HeroSlider() {
 
   return (
     <section
+      ref={root}
       className={paused ? "slider is-paused" : "slider"}
       aria-roledescription="carousel"
       aria-label="أهم خدمات جونسون"
@@ -73,22 +181,16 @@ export default function HeroSlider() {
           aria-label={`${i + 1} من ${count}`}
         >
           <div className="slide-media">
-            {!broken[i] && (
-              <video
-                ref={(el) => {
-                  videos.current[i] = el;
-                }}
-                src={s.video}
-                poster={s.poster || undefined}
-                muted
-                loop
-                playsInline
-                preload={i === 0 ? "auto" : "metadata"}
-                autoPlay={i === 0}
-                onError={() => setBroken((b) => ({ ...b, [i]: true }))}
-              />
-            )}
-            <div className="slide-fallback" aria-hidden="true">
+            <Image
+              src={s.image}
+              alt=""
+              fill
+              sizes="100vw"
+              priority={i === 0}
+              quality={82}
+              className="slide-img"
+            />
+            <div className="slide-fallback" aria-hidden="true" style={{ zIndex: 0 }}>
               <span className="streak s1" />
               <span className="streak s2" />
               <span className="streak s3" />
@@ -129,11 +231,13 @@ export default function HeroSlider() {
             >
               <span className="tab-label">{s.tab}</span>
               <span className="tab-bar">
-                <span
-                  key={i === active ? `on-${active}` : "off"}
-                  className="tab-fill"
-                  style={{ animationDuration: `${DURATION}ms` }}
-                />
+                {started && (
+                  <span
+                    key={i === active ? `on-${active}` : "off"}
+                    className="tab-fill"
+                    style={{ animationDuration: `${DURATION}ms` }}
+                  />
+                )}
               </span>
             </button>
           ))}
@@ -143,10 +247,6 @@ export default function HeroSlider() {
           <button onClick={next} aria-label="السلايد اللي جاي"><Icon name="chevronLeft" /></button>
         </div>
       </div>
-
-      <a href="#after-hero" className="scroll-hint" aria-label="انزل لتحت">
-        <span />
-      </a>
     </section>
   );
 }

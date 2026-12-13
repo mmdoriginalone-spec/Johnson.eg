@@ -12,7 +12,7 @@ export default function About() {
       <PageHero title="مين إحنا" sub="جونسون — علامة متخصصة في حلول حماية وعناية العربيات." />
       <section className="section">
         <div className="container prose">
-          <h2>ليه جونسون؟</h2>
+          <h2 data-split>ليه جونسون؟</h2>
           <p>
             عندنا أكتر من 20 سنة خبرة في مجال حماية والعناية بالعربيات. بدأنا في السعودية وبقى عندنا
             أكتر من 35 فرع معتمد هناك، ودلوقتي جايين لك بنفس الجودة ونفس الضمان.
@@ -27,8 +27,8 @@ export default function About() {
 
       <section className="section alt">
         <div className="container">
-          <div className="section-head"><h2>ليه تختار جونسون المعتمد؟</h2></div>
-          <div className="grid-4">
+          <div className="section-head"><h2 data-split>ليه تختار جونسون المعتمد؟</h2></div>
+          <div className="grid-4" data-stagger>
             {whyUs.map((w) => (
               <div key={w.title} className="card"><div className="icon"><Icon name={w.icon} /></div><h3>{w.title}</h3><p>{w.text}</p></div>
             ))}
@@ -37,7 +37,7 @@ export default function About() {
       </section>
 
       <section className="section">
-        <div className="container grid-3">
+        <div className="container grid-3" data-stagger>
           <div className="card">
             <div className="icon"><Icon name="target" /></div>
             <h3>رؤيتنا</h3>

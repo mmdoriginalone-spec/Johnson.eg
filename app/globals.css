@@ -480,3 +480,136 @@ h1, h2, h3, .slide-title, .stat strong, .warranty-badge strong, .band-item, .sl-
 @media (prefers-reduced-motion: reduce) {
   .band-track, .car .sheen, .spot::after { animation: none; }
 }
+
+/* ============================================================
+   v4 — GSAP motion
+   ============================================================ */
+
+/* العناصر اللي هتتحرك بتستخبى لحد ما GSAP يبدأ.
+   أمان: لو الجافاسكريبت وقع، بتظهر لوحدها بعد 4 ثواني. */
+.js [data-split], .js [data-fade], .js [data-scale], .js [data-stagger] > *,
+.js .slide-content > *, .js .slide:not(:first-child) {
+  visibility: hidden;
+  animation: failsafe 0s 4s forwards;
+}
+@keyframes failsafe { to { visibility: visible; } }
+@media (prefers-reduced-motion: reduce) {
+  .js [data-split], .js [data-fade], .js [data-scale], .js [data-stagger] > *, .js .slide-content > * { visibility: visible; animation: none; }
+}
+
+/* SplitText masks */
+.split-line { padding-block: .08em; margin-block: -.08em; }
+[data-split] div, .slide-title div { will-change: transform; }
+
+/* السلايدر: GSAP هو اللي بيتحكم دلوقتي، فنلغي حركة الـ CSS القديمة */
+.slide, .slide.is-active { opacity: 1; visibility: inherit; transition: none; z-index: auto; }
+.slide-media, .slide.is-active .slide-media { transform: none; transition: none; will-change: transform; }
+.slide-content > *, .slide.is-active .slide-content > * { opacity: 1; transform: none; transition: none; }
+.slide-media video, .slide-fallback { top: -10%; bottom: auto; height: 120%; }
+
+/* الافتتاحية */
+.intro { position: fixed; inset: 0; z-index: 100; background: var(--graphite); display: grid; place-items: center; clip-path: inset(0 0 0 0); }
+.js.intro-done .intro { display: none; }
+.intro-inner { position: relative; display: grid; justify-items: center; gap: 26px; }
+.intro-logo { width: min(320px, 62vw); height: auto; }
+.intro-film { display: block; width: min(360px, 70vw); height: 3px; border-radius: 3px; background: linear-gradient(90deg, #ff3b45, var(--brand)); box-shadow: 0 0 18px rgba(224,20,30,.8); transform: scaleX(0); transform-origin: right center; }
+@media (prefers-reduced-motion: reduce) { .intro { display: none; } }
+
+/* شريط الوعود: GSAP بيحركه */
+.band-track { animation: none; will-change: transform; }
+.band-row { will-change: transform; }
+
+/* خط الخطوات بيترسم */
+.steps-wrap { position: relative; }
+.steps::before { display: none; }
+.steps-line { position: absolute; top: 28px; right: 12%; left: 12%; height: 2px; background: linear-gradient(90deg, var(--line), var(--brand), var(--line)); }
+.step { position: relative; z-index: 1; }
+@media (max-width: 960px) { .steps-line { display: none; } }
+
+/* الهيدر بيتحرك بـ GSAP */
+.header { will-change: transform; }
+
+/* العربية */
+.car, .spot, .studio-panel { will-change: transform; }
+@media (max-width: 960px) { .car-stage { margin-inline-start: 0; padding-inline: 6px; } }
+
+/* ============================================================
+   v5 — hero images, works gallery, centered mobile
+   ============================================================ */
+.slide-media .slide-img { position: absolute; z-index: 1; object-fit: cover; top: -10% !important; height: 120% !important; }
+
+/* ---------- أعمالنا ---------- */
+.works { background: var(--graphite); color: #fff; padding: 90px 0; overflow: hidden; }
+.works--rail { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; }
+.works-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 36px; }
+.works-head h2 { font-size: clamp(30px, 4vw, 46px); line-height: 1.25; }
+.works-head p { color: #9aa3b0; }
+.btn-ghost-dark { background: transparent; border-color: rgba(255,255,255,.35); color: #fff; box-shadow: none; }
+.btn-ghost-dark:hover { background: #fff; color: var(--graphite); border-color: #fff; }
+
+.works-track { display: flex; gap: 24px; padding-inline: max(16px, calc((100vw - 1180px) / 2 + 16px)); will-change: transform; }
+.works-track .work-card { flex: 0 0 min(62vw, 760px); }
+
+.work-card { position: relative; display: block; aspect-ratio: 16 / 10; border-radius: 22px; overflow: hidden; border: 0; padding: 0; background: #0b0d10; cursor: pointer; color: #fff; text-align: start; font: inherit; }
+.work-card video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .8s cubic-bezier(.2,.7,.2,1); }
+.work-card:hover video { transform: scale(1.05); }
+.work-shade { position: absolute; inset: 0; background: linear-gradient(0deg, rgba(5,8,14,.85) 0%, rgba(5,8,14,.15) 50%, transparent 100%); }
+.work-info { position: absolute; inset-inline: 26px; bottom: 24px; display: grid; gap: 6px; justify-items: start; }
+.work-tag { background: rgba(224,20,30,.85); font-size: 13px; font-weight: 600; padding: 2px 12px; border-radius: 999px; }
+.work-title { font-family: var(--font-display); font-weight: 700; font-size: clamp(20px, 2.2vw, 28px); line-height: 1.35; }
+.work-play { position: absolute; top: 22px; inset-inline-end: 22px; width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; font-size: 22px; background: rgba(255,255,255,.14); backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,.3); transition: background .25s, transform .25s; }
+.work-card:hover .work-play { background: var(--brand); border-color: var(--brand); transform: scale(1.08); }
+.work-card:focus-visible { outline: 3px solid #ff6b72; outline-offset: 4px; }
+
+.works-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+
+.lightbox { position: fixed; inset: 0; z-index: 120; background: rgba(5,8,14,.92); display: grid; place-items: center; padding: 24px; animation: zoneIn .3s ease; }
+.lightbox video { width: min(1100px, 100%); max-height: 85vh; border-radius: 16px; background: #000; }
+.lightbox-close { position: absolute; top: 20px; inset-inline-start: 20px; width: 48px; height: 48px; border-radius: 50%; border: 1px solid rgba(255,255,255,.35); background: rgba(255,255,255,.08); color: #fff; font-size: 22px; display: grid; place-items: center; cursor: pointer; }
+.lightbox-close:hover { background: var(--brand); border-color: var(--brand); }
+
+@media (max-width: 960px) {
+  .works--rail { min-height: 0; }
+  /* على الموبايل: سحب بالصباع */
+  .works-track { overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 8px; scrollbar-width: none; }
+  .works-track::-webkit-scrollbar { display: none; }
+  .works-track .work-card { flex-basis: 82vw; scroll-snap-align: center; aspect-ratio: 4 / 5; }
+  .works-grid { grid-template-columns: 1fr; }
+  .works-head { flex-direction: column; align-items: stretch; }
+}
+
+/* ---------- الموبايل: الكلام في النص ---------- */
+@media (max-width: 600px) {
+  .slide-content { align-items: center; text-align: center; }
+  .slide-content > * { margin-inline: auto; }
+  .slide-eyebrow { align-self: center; }
+  .slide-actions { justify-content: center; }
+  .slide-shade { background: linear-gradient(0deg, rgba(5,8,14,.95) 0%, rgba(5,8,14,.7) 55%, rgba(5,8,14,.35) 100%); }
+
+  .section-head, .studio-head, .works-head, .why, .why-item, .split > div, .prose, .page-hero, .cta-inner, .warranty-badge, .zone-detail, .card, .service-row > div, .step { text-align: center; }
+  .why-item { display: flex; flex-direction: column; align-items: center; }
+  .works-head .btn, .split .btn { align-self: center; }
+  .cta-inner { flex-direction: column; justify-content: center; }
+  .zone-list, .chips { justify-content: center; }
+  .zone-service { justify-content: center; }
+  .card .icon, .service-icon { margin-inline: auto; }
+  .info-list li { justify-content: center; flex-wrap: wrap; }
+  .branch-card { text-align: center; }
+  .branch-card .badge { margin-inline: auto; }
+
+  /* القوايم بعلامة ✓ تفضل مترتبة بس في النص */
+  .checklist { width: fit-content; margin-inline: auto; text-align: start; }
+
+  /* الخدمات: أيقونة فوق، والعنوان والوصف تحتها في النص */
+  .service-line { grid-template-columns: 1fr; grid-template-areas: "icon" "title" "text"; justify-items: center; text-align: center; row-gap: 8px; padding-block: 28px; }
+  .sl-go { display: none; }
+  .sl-text { margin-top: 0; }
+
+  .work-info { inset-inline: 18px; justify-items: center; text-align: center; }
+
+  .footer-grid { text-align: center; }
+  .footer .logo { justify-content: center; }
+  .footer ul { justify-items: center; }
+  .socials { justify-content: center; }
+}
+@media (max-width: 600px) { .slide-actions .btn { white-space: nowrap; padding-inline: 20px; } }

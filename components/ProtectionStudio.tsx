@@ -1,7 +1,8 @@
 "use client";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Icon from "@/components/Icon";
 import { zones, waLink } from "@/lib/content";
+import { gsap, useGSAP } from "@/lib/gsap";
 
 const BODY =
   "M80,300 L72,265 Q70,240 100,228 L350,198 Q380,190 400,170 L460,128 Q475,118 500,116 L640,114 Q670,115 690,130 L770,182 Q780,190 800,192 L885,198 Q920,203 926,225 L930,280 Q930,300 905,300 L845,300 A75,75 0 0 0 695,300 L305,300 A75,75 0 0 0 155,300 Z";
@@ -11,6 +12,7 @@ function Wheel({ cx, on }: { cx: number; on: boolean }) {
   return (
     <g className={on ? "z z-on" : "z"}>
       <circle cx={cx} cy={300} r={60} className="tire" />
+      <g className="wheel-spin" data-origin={`${cx} 300`}>
       <circle cx={cx} cy={300} r={42} className="rim" />
       {spokes.map((a, i) => (
         <line
@@ -23,6 +25,7 @@ function Wheel({ cx, on }: { cx: number; on: boolean }) {
         />
       ))}
       <circle cx={cx} cy={300} r={9} className="hub" />
+      </g>
       {on && (
         <g className="beads">
           {[[-24, -20], [18, -28], [26, 10], [-12, 26], [-30, 6], [4, -8]].map(([dx, dy], i) => (
@@ -40,12 +43,50 @@ export default function ProtectionStudio() {
   const zone = zones.find((z) => z.id === active)!;
   const is = (id: string) => (active === id ? "z z-on" : "z");
   const glass = 0.12 + (shade / 100) * 0.8;
+  const root = useRef<HTMLElement>(null);
+
+  // الحركة: العربية بتدخل من اليمين والكاوتش بيلف، وبعدين النقط بتظهر واحدة ورا التانية
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+      mm.add(
+        {
+          desk: "(min-width: 961px) and (prefers-reduced-motion: no-preference)",
+          mob: "(max-width: 960px) and (prefers-reduced-motion: no-preference)",
+        },
+        (ctx) => {
+          const desk = ctx.conditions?.desk;
+          const tl = gsap.timeline({
+            scrollTrigger: desk
+              ? { trigger: root.current, start: "top top", end: "+=120%", pin: true, scrub: 0.8 }
+              : { trigger: ".car-stage", start: "top 80%", once: true },
+          });
+          tl.from(".car", { xPercent: 75, duration: 1.2, ease: "power2.out" })
+            .from(
+              ".wheel-spin",
+              {
+                rotation: 600,
+                svgOrigin: (_: number, el: Element) => (el as HTMLElement).dataset.origin ?? "0 0",
+                duration: 1.2,
+                ease: "power2.out",
+              },
+              0
+            )
+            .from(".car-shadow", { scaleX: 0.3, autoAlpha: 0, duration: 1.2, transformOrigin: "50% 50%" }, 0)
+            .from(".spot", { scale: 0, autoAlpha: 0, stagger: 0.1, duration: 0.5, ease: "back.out(2.2)" }, ">-0.15")
+            .from(".studio-panel", { x: -90, autoAlpha: 0, duration: 0.7, ease: "power3.out" }, "<")
+            .from(".zone-chip", { y: 16, autoAlpha: 0, stagger: 0.04, duration: 0.4 }, "<0.2");
+        }
+      );
+    },
+    { scope: root }
+  );
 
   return (
-    <section className="studio" aria-labelledby="studio-title">
+    <section className="studio" ref={root} aria-labelledby="studio-title">
       <div className="container">
         <div className="studio-head">
-          <h2 id="studio-title">دوس على أي حتة في العربية</h2>
+          <h2 id="studio-title" data-split>دوس على أي حتة في العربية</h2>
           <p>وشوف جونسون بتحميها إزاي.</p>
         </div>
 
@@ -72,7 +113,7 @@ export default function ProtectionStudio() {
                 </radialGradient>
               </defs>
 
-              <ellipse cx="500" cy="362" rx="470" ry="22" fill="url(#floor)" />
+              <ellipse cx="500" cy="362" rx="470" ry="22" fill="url(#floor)" className="car-shadow" />
 
               {/* جسم العربية */}
               <path d={BODY} fill="url(#paint)" className="body" />

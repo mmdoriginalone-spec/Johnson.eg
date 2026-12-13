@@ -1,24 +1,24 @@
 // ============================================================
-// بيانات الفرع — عدّل البيانات دي بالأرقام والعنوان الحقيقي
-// Egypt branch details — replace the placeholders below
+// بيانات الفرع — Branch contact details
+// أي حقل تسيبه فاضي ("") مش هيظهر في الموقع
 // ============================================================
 import type { IconName } from "@/components/Icon";
 
 export const contact = {
-  phone: "01000000000", // TODO: رقم تليفون الفرع
-  whatsapp: "201000000000", // TODO: رقم الواتساب بالصيغة الدولية من غير +
-  email: "info@johnson-eg.com", // TODO: الإيميل
+  phone: "0111 623 3319", // الرقم زي ما بيظهر في الموقع
+  phoneTel: "+201116233319", // الرقم اللي بيتصل عليه لما حد يدوس
+  whatsapp: "201116233319", // واتساب بالصيغة الدولية من غير +
+  email: "", // TODO: الإيميل (فاضي = مش هيظهر)
   address: "القاهرة", // TODO: العنوان بالتفصيل
-  hours: "كل يوم من 10 الصبح لـ 10 بالليل", // TODO: مواعيد العمل
-  mapEmbed: "", // TODO: لينك Google Maps embed للفرع (اختياري)
+  hours: "", // TODO: مواعيد العمل (فاضي = مش هتظهر)
+  mapLink: "https://maps.app.goo.gl/eStbyrLaevwDDvkM9",
+  mapEmbed: "https://www.google.com/maps?q=30.0236568,31.3440094&z=17&output=embed",
 };
 
 export const social: { name: string; href: string; icon: IconName }[] = [
-  { name: "فيسبوك", href: "https://www.facebook.com/j0hns0n.0fficial", icon: "facebook" },
-  { name: "إنستجرام", href: "https://www.instagram.com/j0hnsonksa", icon: "instagram" },
-  { name: "تيك توك", href: "https://www.tiktok.com/@j0hns0n.0fficial", icon: "tiktok" },
-  { name: "يوتيوب", href: "https://www.youtube.com/@johnsonksa", icon: "youtube" },
-  { name: "إكس", href: "https://x.com/j0hns0nksa", icon: "x" },
+  { name: "فيسبوك", href: "https://www.facebook.com/profile.php?id=61597069481404", icon: "facebook" },
+  { name: "إنستجرام", href: "https://www.instagram.com/johnson.protection", icon: "instagram" },
+  { name: "تيك توك", href: "https://www.tiktok.com/@johnson.protection.eg", icon: "tiktok" },
 ];
 
 export const nav = [
@@ -26,6 +26,7 @@ export const nav = [
   { href: "/about", label: "مين إحنا" },
   { href: "/services", label: "خدماتنا" },
   { href: "/packages", label: "الباقات" },
+  { href: "/works", label: "أعمالنا" },
   { href: "/branches", label: "فروعنا" },
   { href: "/contact", label: "كلمنا" },
 ];
@@ -189,15 +190,13 @@ export const waLink = (text = "أهلاً، عايز أحجز ميعاد في ج
   `https://wa.me/${contact.whatsapp}?text=${encodeURIComponent(text)}`;
 
 // ============================================================
-// سلايدر الهيرو — حط الفيديوهات في public/videos بنفس الأسماء دي
-// (MP4، يفضّل 1920×1080، أقل من 10 ميجا، من غير صوت)
-// لو الفيديو مش موجود، السلايد هيعرض خلفية متحركة بدله
-// poster: صورة بتظهر لحد ما الفيديو يحمّل (اختياري) — مثال: "/videos/hero-1.jpg"
+// سلايدر الهيرو — صور
+// الصور في public/hero (JPG، يفضّل 1920×1080، أقل من 400 كيلو)
+// لو بدلت صورة، غيّر اسم الملف كمان عشان المتصفح ما يعرضش القديمة
 // ============================================================
 export const heroSlides = [
   {
-    video: "/videos/hero-1.mp4",
-    poster: "/videos/hero-1.jpg",
+    image: "/hero/ppf-film.jpg",
     tab: "حماية PPF",
     eyebrow: "فيلم أمريكي أصلي",
     title: "درع حقيقي",
@@ -208,8 +207,7 @@ export const heroSlides = [
     whatsapp: "أهلاً، عايز أحجز تركيب PPF",
   },
   {
-    video: "/videos/hero-2.mp4",
-    poster: "/videos/hero-2.jpg",
+    image: "/hero/tint.jpg",
     tab: "العازل الحراري",
     eyebrow: "نسبة عزل 86%",
     title: "سيب الشمس",
@@ -220,8 +218,7 @@ export const heroSlides = [
     whatsapp: "أهلاً، عايز أحجز تركيب عازل حراري",
   },
   {
-    video: "/videos/hero-3.mp4",
-    poster: "/videos/hero-3.jpg",
+    image: "/hero/nano.jpg",
     tab: "نانو سيراميك",
     eyebrow: "لمعة وحماية",
     title: "لمعة تفضل",
@@ -232,8 +229,7 @@ export const heroSlides = [
     whatsapp: "أهلاً، عايز أحجز نانو سيراميك",
   },
   {
-    video: "/videos/hero-4.mp4",
-    poster: "/videos/hero-4.jpg",
+    image: "/hero/warranty.jpg",
     tab: "ضمان 10 سنين",
     eyebrow: "+20 سنة خبرة",
     title: "أصلي ومعتمد",
@@ -335,4 +331,17 @@ export const promises = [
   "أكتر من 20 سنة خبرة",
   "ضمان إلكتروني برقم سيريال",
   "فنيين معتمدين",
+];
+
+// ============================================================
+// أعمالنا — فيديوهات من شغلنا
+// حط الفيديوهات في public/works (MP4، من غير صوت، أقل من 10 ميجا)
+// ومعاها صورة بنفس الاسم .jpg بتظهر لحد ما الفيديو يحمّل
+// ⚠️ الفيديوهات الحالية مؤقتة من Pexels — لازم تتبدل بفيديوهات من شغلكم الحقيقي
+// ============================================================
+export const works = [
+  { video: "/works/work-1.mp4", poster: "/works/work-1.jpg", title: "تركيب فيلم PPF", tag: "فيلم PPF" },
+  { video: "/works/work-2.mp4", poster: "/works/work-2.jpg", title: "عربية بعد العازل الحراري", tag: "عازل حراري" },
+  { video: "/works/work-3.mp4", poster: "/works/work-3.jpg", title: "طبقة النانو وهي بتصد المية", tag: "نانو سيراميك" },
+  { video: "/works/work-4.mp4", poster: "/works/work-4.jpg", title: "تسليم عربية بعد الحماية الكاملة", tag: "حماية كاملة" },
 ];

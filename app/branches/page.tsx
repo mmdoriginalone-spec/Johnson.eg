@@ -15,16 +15,16 @@ export default function Branches() {
         <div className="container split">
           <div className="card branch-card">
             <span className="badge"><Icon name="sparkles" /> فرع جديد</span>
-            <h2>فرعنا الجديد</h2>
+            <h2 data-split>فرعنا الجديد</h2>
             <ul className="info-list">
-              <li><Icon name="mapPin" /><b>العنوان:</b> {contact.address}</li>
-              <li><Icon name="phone" /><b>التليفون:</b> <a href={`tel:${contact.phone}`}>{contact.phone}</a></li>
-              <li><Icon name="clock" /><b>المواعيد:</b> {contact.hours}</li>
+              <li><Icon name="mapPin" /><b>العنوان:</b> <a href={contact.mapLink} target="_blank" rel="noopener">{contact.address} — افتح على الخريطة</a></li>
+              <li><Icon name="phone" /><b>التليفون والواتساب:</b> <a href={`tel:${contact.phoneTel}`} dir="ltr">{contact.phone}</a></li>
+              {contact.hours && <li><Icon name="clock" /><b>المواعيد:</b> {contact.hours}</li>}
             </ul>
             <a href={waLink()} target="_blank" rel="noopener" className="btn btn-icon"><Icon name="whatsapp" /> احجز في الفرع</a>
           </div>
           {contact.mapEmbed ? (
-            <iframe className="map" src={contact.mapEmbed} loading="lazy" title="خريطة الفرع" />
+            <iframe className="map" src={contact.mapEmbed} loading="lazy" title="خريطة فرع جونسون" referrerPolicy="no-referrer-when-downgrade" allowFullScreen />
           ) : (
             <div className="map map-placeholder"><Icon name="mapPin" size={40} /><span>الخريطة هتظهر هنا</span></div>
           )}
@@ -33,10 +33,10 @@ export default function Branches() {
       <section className="section alt">
         <div className="container">
           <div className="section-head">
-            <h2>فروعنا في السعودية</h2>
+            <h2 data-split>فروعنا في السعودية</h2>
             <p>شبكة فروع معتمدة في أكتر من 14 مدينة.</p>
           </div>
-          <div className="chips">{ksaCities.map((c) => <span key={c} className="chip"><Icon name="mapPin" /> {c}</span>)}</div>
+          <div className="chips" data-stagger>{ksaCities.map((c) => <span key={c} className="chip"><Icon name="mapPin" /> {c}</span>)}</div>
         </div>
       </section>
     </>
