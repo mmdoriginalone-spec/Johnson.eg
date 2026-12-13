@@ -139,6 +139,13 @@ export default function HeroSlider() {
 
   // التقليب التلقائي
   useEffect(() => {
+    // بيقف بس لما التاب يبقى مستخبي، ويكمل لما ترجع
+    const onVis = () => setPaused(document.hidden);
+    document.addEventListener("visibilitychange", onVis);
+    return () => document.removeEventListener("visibilitychange", onVis);
+  }, []);
+
+  useEffect(() => {
     if (paused || !started) return;
     const t = setTimeout(next, DURATION);
     return () => clearTimeout(t);
@@ -161,8 +168,6 @@ export default function HeroSlider() {
       className={paused ? "slider is-paused" : "slider"}
       aria-roledescription="carousel"
       aria-label="أهم خدمات جونسون"
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
       onTouchStart={(e) => (touchX.current = e.touches[0].clientX)}
       onTouchEnd={(e) => {
         if (touchX.current === null) return;
